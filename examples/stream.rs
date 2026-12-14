@@ -29,7 +29,7 @@ use esp_radio::wifi::{
 };
 use heapless::String;
 use static_cell::StaticCell;
-use video_embrust::{
+use video_rust::{
     Esp32S3Eye, ensure_flash_qe, jpeg_buffers, jpeg_slice,
     sensors::{Resolution, ov5640::Ov5640},
 };
@@ -295,7 +295,11 @@ async fn stats_push(stack: Stack<'static>, mut tsens: TemperatureSensor<'static>
             let wait_pct = FREE_WAIT_US.swap(0, Relaxed) / 10_000;
             let lag_ms = LAG_MAX_US.swap(0, Relaxed) / 1000;
             let heap_kb = (esp_alloc::HEAP.free() / 1024) as u32;
-            let temp_c = tsens.get_temperature().to_celsius() as i32;
+            let temp_c = tsens
+                .get_temperature()
+                .to_celsius()
+                .map(|t| t as i32)
+                .unwrap_or(0);
 
             let mut line: String<384> = String::new();
             let _ = write!(

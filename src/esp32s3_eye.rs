@@ -3,8 +3,7 @@ use core::sync::atomic::{AtomicBool, Ordering};
 use embassy_time::{Duration, Instant, with_timeout};
 use esp_hal::Blocking;
 use esp_hal::delay::Delay;
-use esp_hal::dma::DmaRxBuf;
-use esp_hal::dma::{DmaDescriptor, ExternalBurstConfig, aligned::DmaAlignedMut};
+use esp_hal::dma::{BurstSize, DmaDescriptor, DmaRxBuf, aligned::DmaAlignedMut};
 use esp_hal::gpio::interconnect::{PeripheralInput, PeripheralOutput};
 use esp_hal::i2c::master::{Config as I2cConfig, I2c};
 use esp_hal::lcd_cam::cam::{Camera, Config, EofMode};
@@ -164,10 +163,10 @@ pub fn jpeg_buffers(psram_base: *mut u8) -> [DmaRxBuf; 2] {
         let data = core::slice::from_raw_parts_mut(psram_base.add(offset), BUFFER_SIZE);
         let descs = core::slice::from_raw_parts_mut(descs as *mut DmaDescriptor, DESC_COUNT);
 
-        DmaRxBuf::new_with_config(
+        DmaRxBuf::new_with_min_burst(
             DmaAlignedMut::new(descs).unwrap(),
             DmaAlignedMut::new(data).unwrap(),
-            ExternalBurstConfig::Size64,
+            BurstSize::Size64,
         )
         .unwrap()
     };
